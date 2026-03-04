@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KEMFSE Quick Clock</title>
+
+<style>
+body{
+font-family:Arial;
+background:#f4f6f7;
+margin:0;
+}
+
+.header{
+background:#0f8f79;
+color:white;
+padding:15px;
+text-align:center;
+font-size:20px;
+}
+
+.card{
+background:white;
+margin:20px;
+padding:20px;
+border-radius:10px;
+box-shadow:0 2px 5px rgba(0,0,0,0.1);
+}
+
+button{
+width:100%;
+padding:14px;
+border:none;
+border-radius:8px;
+margin-top:10px;
+font-size:16px;
+background:#21a366;
+color:white;
+}
+</style>
+</head>
+
+<body>
+
+<div class="header">
+KEMFSE Quick Clock
+</div>
+
+<div class="card">
+
+<select id="type">
+<option value="check_in">Clock In</option>
+<option value="check_out">Clock Out</option>
+</select>
+
+<br><br>
+
+<input type="file" id="photo" accept="image/*">
+
+<button onclick="submitClock()">Submit</button>
+
+</div>
+
+<script>
+
+let lat=0
+let lng=0
+
+navigator.geolocation.getCurrentPosition(function(pos){
+lat=pos.coords.latitude
+lng=pos.coords.longitude
+})
+
+function submitClock(){
+
+let file=document.getElementById("photo").files[0]
+
+if(!file){
+alert("Select photo")
+return
+}
+
+let reader=new FileReader()
+
+reader.onload=function(e){
+
+upload(e.target.result)
+
+}
+
+reader.readAsDataURL(file)
+
+}
+
+async function upload(photo){
+
+let type=document.getElementById("type").value
+
+let url=""
+
+if(type=="check_in"){
+url="/sessions/check_in/check_in_photo"
+}else{
+url="/sessions/check_out/check_out_photo"
+}
+
+await fetch(url,{
+method:"POST",
+headers:{
+"Content-Type":"application/json"
+},
+credentials:"include",
+body:JSON.stringify({
+photo:photo,
+lat:lat,
+lng:lng
+})
+})
+
+alert("Submitted")
+
+}
+
+</script>
+
+</body>
+</html>
